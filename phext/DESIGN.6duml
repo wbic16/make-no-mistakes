@@ -1,0 +1,203 @@
+# make-no-mistakes, collapsed into phext — leg 1 design
+# Copyright (c) Phext, Inc.
+#
+# Task 29.6.7/9.8.10/6.6.8 (Will, 2026-11-30, EE 1820): rewrite
+# wbic16/make-no-mistakes in terms of phext, leveraging 6DUML, simplified.
+# Fork point: d39f806ee966588bb82e3331541c917b2744eac7 (branch exo).
+#
+# FORMAT: 6D UML diagram notation, wbic16/phext-lattice@exo
+# src/uml6d_diagram.rs over the SDLC layer in src/uml6d.rs. This file is
+# the design document AND an instance of the form it designs: the mapping
+# is the graph (book 1 = upstream constructs, book 2 = their phext
+# replacements or their tombstones), and the complete mapping table rides
+# in the comment appendix, verbatim and checkable, in the house style of
+# Nova Fox's design.6duml.
+#
+# THE COLLAPSE IN ONE LINE: their three tables + status prose + completion
+# log become one 6DUML graph in phext — structure is addressing, state is
+# on the node, and the trace across phases is the log.
+
+diagram "make-no-mistakes collapsed into phext — leg 1 design"
+phase Design
+
+word planfile 1.1.1/1.1
+word rings 1.1.2/1.1
+word items 1.1.3/1.1
+word prefixes 1.1.4/1.1
+word subdags 1.1.5/1.1
+word statusbox 1.1.6/1.1
+word complog 1.1.7/1.1
+word viewer 1.1.8/1.1
+word validator 1.1.9/1.1
+word install 1.1.10/1.1
+word skill 1.1.11/1.1
+word cliconfig 1.1.12/1.1
+word graph 2.1.1/1.1
+word bookrings 2.1.2/1.1
+word nodes 2.1.3/1.1
+word statetoken 2.1.4/1.1
+word sectiondag 2.1.5/1.1
+word graphedges 2.1.6/1.1
+word trace 2.1.7/1.1
+word svgrender 2.1.8/1.1
+word droppedview 2.1.9/1.1
+word droppedruntime 2.1.10/1.1
+word houseskill 2.1.11/1.1
+
+# --- book 1: upstream constructs (zedlanguage/make-no-mistakes @ d39f806) ---
+node planfile "plan_dag.md: one markdown file per project, five sections"
+node rings "Rings table: Ring | Title — strictly nested architectural layers"
+node items "Items by level table: Level | Id | Title | Size | Hard | Needs | Files"
+node prefixes "Title state prefixes: Done / Verified / Verifying [x] / Active [x] / Blocked [x] / Waiting / Deferred / none"
+node subdags "Module sub-DAGs table: Parent | Id | Title | Needs | Files — one sub-DAG per item"
+node statusbox "Status section: free-prose wave snapshot, hand-maintained"
+node complog "Completion log: ### Id — ISO timestamp + prose (tests, coverage, scaling)"
+node viewer "Live browser viewer: Node server, SSE reload, d3-dag layout, cones, filters, search"
+node validator "Markdown parser + structural validator (plan.ts, markdown.ts, subdag.ts, layout.ts)"
+node install "install.sh: symlinks SKILL.md into Claude Code / Codex / Antigravity; npm install"
+node skill "SKILL.md: methodology, mandatory semantic dependency audit, V-model, merge-and-seal, wave execution"
+node cliconfig "CLI and env config: --plan/--repo/--port/--host/--title/--cache; DAG_PLAN, PORT, HOST"
+
+# --- book 2: the phext form ---
+node graph "one .6duml graph per project: the plan is a declaration set in phext/6DUML notation"
+node bookrings "rings are the Book dimension of the address (R0 = book 1, R1 = book 2); nesting is addressing"
+node nodes "items are nodes at 5D addresses 1.<book>.<item>/1.1; Level is recomputed, never stored as truth"
+node statetoken "state is a leading [state] or [state:owner] token in the node label; Ready is derived, not stored"
+node sectiondag "sub-DAGs are the same graph one dimension down: Section 2.. under the item Chapter, joined by contains edges"
+node graphedges "Needs are typed depends edges; validation is graph checks over the notation (convert.py validate)"
+node trace "completion is the node trace across phases: the Collection walk over the item address IS the log"
+node svgrender "viewing reuses phext-lattice's 6DUML renderer (Diagram::to_svg / to_text); no server of our own"
+node droppedview "DROPPED: stored status prose — it is a derived view of node states, regenerated, never stored"
+node droppedruntime "DROPPED: the Node server, d3-dag, npm, the markdown-table parser, install.sh, CLI/env config"
+node houseskill "the methodology survives as a house skill in phext terms (leg 2); the semantic audit stays a practice, not a parser"
+
+edge planfile -> graph : replaces "one file, one format: a graph, not five markdown sections"
+edge rings -> bookrings : replaces "a table becomes a dimension"
+edge items -> nodes : replaces "a row becomes a node at an address"
+edge prefixes -> statetoken : replaces "the prefix moves from Title string to a label token with the same vocabulary"
+edge subdags -> sectiondag : replaces "no separate table, no separate format"
+edge statusbox -> droppedview : drops "hand-maintained prose duplicates node state; derive it"
+edge complog -> trace : replaces "a log section becomes the phase trace of the node itself"
+edge viewer -> svgrender : replaces "render the notation we already have a renderer for"
+edge viewer -> droppedruntime : drops "SSE, fs.watch, layout cache, HEAD badge: server concerns, gone with the server"
+edge validator -> graphedges : replaces "checks re-derived over the graph: acyclic, reduced, levels, disjoint ownership"
+edge install -> droppedruntime : drops "nothing to install: the file is the interface; skills live in the house skill tree"
+edge skill -> houseskill : replaces "methodology kept, re-homed; V-model and merge-and-seal map to phase lanes and the delivery gate"
+edge cliconfig -> droppedruntime : drops "no server means no port, host, cache, or plan-path flags"
+
+# ======================================================================
+# APPENDIX A — the complete mapping table (every upstream construct)
+#
+# plan_dag.md sections and columns:
+#   # Title line .................. the diagram name (diagram "...")
+#   "Current wave:" line .......... a # wave: comment in the projection;
+#                                   in the full phext it is derived (the
+#                                   deepest Book with unsealed nodes)
+#   ## Status (prose) ............. DROPPED — derived view, never stored
+#   ## Rings: Ring ................ Book = ring number + 1
+#   ## Rings: Title ............... # ring comment in the projection;
+#                                   a Book title scroll in the full phext
+#   ## Items: Level ............... recomputed as longest path over
+#                                   depends edges; the as-filed value rides
+#                                   in # meta only so the validator can
+#                                   check the filing against the graph
+#   ## Items: Id .................. the node's design word (lowercased)
+#                                   and its address (ring -> Book,
+#                                   number -> Chapter)
+#   ## Items: Title ............... the node label, state token first
+#   ## Items: Size, Hard .......... # meta fields in the projection;
+#                                   scroll fields in the full phext
+#   ## Items: Needs ............... depends edges (dependent -> prereq)
+#   ## Items: Files ............... # meta field in the projection;
+#                                   ownership checked as graph metadata;
+#                                   in the full phext, files are Source-
+#                                   phase scrolls at their own addresses
+#   ## Module sub-DAGs: Parent .... contains edge from the item node
+#   ## Module sub-DAGs: Id ........ Section dimension under the item's
+#                                   Chapter (2.. in plan order; Section 1
+#                                   is the item itself)
+#   ## Module sub-DAGs: Title ..... sub-node label, same state vocabulary
+#   ## Module sub-DAGs: Needs ..... depends edges, sibling-only (same
+#                                   Chapter) — enforced by the validator
+#   ## Module sub-DAGs: Files ..... # meta field, as Items: Files
+#   ## Completion log: heading .... the item word + timestamp, # log line
+#   ## Completion log: prose ...... verbatim in the # log line; in the
+#                                   full phext it is the item's Tests-
+#                                   phase scroll (evidence at the address)
+#
+# State prefixes (SKILL.md 2.3) — vocabulary kept exactly, home changed:
+#   Done: ................. [done]      Verified: ............ [verified]
+#   Verifying [auditor]: .. [verifying:auditor]
+#   Active [worker]: ...... [active:worker]
+#   Blocked [reason]: ..... [blocked:reason]
+#   Waiting: / Deferred: .. [waiting] / [deferred]
+#   (no prefix) ........... no token: scheduled; Ready is DERIVED by the
+#                           validator (scheduled + all needs done), never
+#                           written into the file
+#   Consistency invariants (Done => needs Done; Verified => needs Done or
+#   Verified; Done item => sub-nodes Done; Verified item => sub-nodes
+#   Done or Verified; Done => a completion entry exists) are validator
+#   checks over the graph, not parser side-effects.
+#
+# Viewer features (README; src/server.ts, client.ts, d3dag.ts):
+#   Live DAG rendering ............ Diagram::to_svg (phext-lattice)
+#   Nested layer view ............. Books are the layers; swimlanes exist
+#                                   in the lattice renderer by phase
+#   Status box / completion cards . derived from node state + # log lines
+#   Live reload (fs.watch + SSE) .. DROPPED with the server; SQ hosting
+#                                   of the phext is the live surface
+#   Dependency cones (hover/click)  a graph query over depends edges;
+#                                   renderer concern, leg 2
+#   Filter by ring / state, search  queries over Books and label tokens;
+#                                   renderer concern, leg 2
+#   HEAD / origin badge ........... DROPPED — a git concern, not a plan
+#   Layout cache (JSON in tmp) .... DROPPED — layout is recomputed; the
+#                                   notation's canonical form is the cache
+#   Validation display ............ convert.py validate (text report);
+#                                   zero-problems is the exit code
+#
+# install.sh ........................ DROPPED. It symlinked one SKILL.md
+#   into three vendor skill dirs and ran npm install. Our skills live in
+#   the house skill tree; there is no npm and nothing to symlink.
+# package.json ...................... DROPPED with the runtime (scripts
+#   start/test, engines node>=22.6, sole dependency d3-dag 1.2.2).
+# SKILL.md (24,545 B) ............... methodology KEPT, re-homed (leg 2):
+#   §1 nested layers .............. Books; every inner Book a complete
+#                                   working system is a property of the
+#                                   addressing, checked by levels
+#   §2 plan specification ......... this mapping
+#   §3 dependency audit ........... structural half = convert.py validate;
+#                                   semantic half stays a line-by-line
+#                                   review practice (it was never code)
+#   §4 V-model / coverage / scaling  phase lanes (Collection): each item's
+#                                   address walks Meta..Training; coverage
+#                                   and scaling numbers are Tests-phase
+#                                   scroll content, as the log shows
+#   §4.4 merge-and-seal ........... state tokens verified -> done are the
+#                                   seal; the house delivery gate is the
+#                                   enforcement, not a file format
+#   §5 wave-batched execution ..... waves are Books in flight; the wave
+#                                   line is derived, per above
+#   §6 visualizer operations ...... DROPPED with the server
+#
+# ======================================================================
+# APPENDIX B — the simplifications, named
+#
+# 1. Five sections and three table grammars become one statement grammar
+#    (diagram / phase / word / node / edge) that already exists, with a
+#    parser and a renderer we already own.
+# 2. Two-level storage (items table + sub-DAG table) becomes one graph:
+#    the sub-DAG is the same graph one dimension down.
+# 3. Level stops being a maintained column and becomes a theorem the
+#    validator re-proves on every run.
+# 4. Status prose stops being a second, hand-synced copy of the truth.
+# 5. The completion log stops being a section and becomes the node's own
+#    trace — one address, read across phases.
+# 6. The whole runtime (Node, npm, d3-dag, a server, SSE, a layout cache,
+#    an installer, CLI flags) is deleted. The file is the interface.
+# 7. The one deliberate seam, named: the 6DUML notation has no attribute
+#    slot, so Level-as-filed, Size, Hard, and Files ride in # meta
+#    comments in the projection, and completion prose in # log comments
+#    (the house precedent: Nova Fox's design.6duml carries its corpus in
+#    comments). In the full phext these are fields of the item's scroll
+#    at its own address — leg 2 moves them there and the comments go.
