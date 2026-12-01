@@ -1,0 +1,24 @@
+Atlas sample — validation record (leg 1, EE 1820, 2026-11-30)
+Source: examples/sample_plan_dag.md @ d39f806 (fork point)
+
+== phext/convert.py validate phext/examples/atlas.6duml ==
+PASS  notation well-formed (0 parse errors)
+INFO  graph: 9 items, 16 sub-DAG nodes, 23 depends edges (12 item + 11 sub), 16 contains edges
+PASS  item depends graph is acyclic
+PASS  sub-DAG depends graph is acyclic
+PASS  sub-DAG needs are sibling-only (0 violations)
+PASS  transitive reduction: 23 depends edges stated, 0 redundant, 23 after reduction
+PASS  longest-path levels: 9/9 recomputed levels match the as-filed Level
+PASS  item file ownership disjoint: 10 paths, 45 pairs checked, 0 overlaps
+PASS  sub-DAG file ownership disjoint: 16 paths, 0 overlaps
+PASS  state consistency: 0 violations
+INFO  derived Ready set (scheduled, all needs done): empty
+INFO  sub-DAG coverage: 5/9 items refined
+INFO  completion log entries: 3
+VALIDATION: ALL CHECKS PASS
+
+== real-parser check (wbic16/phext-lattice@exo, uml6d_diagram.rs) ==
+parse_diagram: OK — 25 nodes, 39 edges (23 depends + 16 contains), 25 words
+Diagram::to_svg: OK — phext/examples/atlas.svg (18579 bytes) rendered by the lattice renderer
+canonical form: parse(to_notation(d)) == d — fixed point OK
+phext/DESIGN.6duml: parse OK — 23 nodes, 13 edges; renders; fixed point OK
